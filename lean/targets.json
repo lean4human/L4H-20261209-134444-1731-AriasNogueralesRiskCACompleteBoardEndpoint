@@ -9,5 +9,33 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-134444-1731-AriasNogueralesRiskCACompleteBoardEndpoint",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Write $\\Phi_{\\pi,b,\\rho}$ for the synchronous deterministic local RiskCA step of §3.2, with growth $g=0$, attack threshold $\\theta=N_{\\max}-1$, fixed priority permutation $\\pi$, and fortification flag $b$. For every choice of the board and parameters below, do there exist two distinct configurations $X,Y$ such that\n$$\\Phi_{\\pi,b,\\rho}(X)=\\Phi_{\\pi,b,\\rho}(Y)?$$\n\nIn this rule a cell requests an attack on its weakest hostile neighbour if it has at least two units and meets the attack margin. Each target accepts one request of largest committed force. Both selections use $\\pi$ to break ties. An accepted attacker commits all but one of its units. Against the defender's strength $d$ after commitments, a force $a$ wins strictly when $\\rho a>d$. In that case the target receives the attacker's original owner and $\\max(1,a-\\lceil d/\\rho\\rceil)$ units. Otherwise the defender keeps its owner and $\\max(1,d-\\lfloor\\rho a\\rfloor)$ units. When enabled, fortification then sends half the surplus rounded down from interior cells to their highest-threat friendly neighbour of positive threat, using the same priority and capping the resulting counts at $N_{\\max}$.",
+          "title": "Is RiskCA noninjective on complete boards at the highest active attack threshold?",
+          "value": "A collision settles irreversibility on complete boards at the last threshold at which an attack is possible. Since the state space is finite, it also gives existence of configurations with no predecessor."
+        },
+        "zh": {
+          "statement": "记 $\\Phi_{\\pi,b,\\rho}$ 为第 3.2 节的 RiskCA 同步确定性局部更新。取增长参数 $g=0$、攻击阈值 $\\theta=N_{\\max}-1$、固定优先级排列 $\\pi$ 和增援开关 $b$。对下述每种棋盘与参数，是否都存在两个不同的配置 $X,Y$，使得\n$$\\Phi_{\\pi,b,\\rho}(X)=\\Phi_{\\pi,b,\\rho}(Y)$$\n\n按该规则，至少有两个单位且满足攻击差额的格点向兵力最少的敌对邻点发出攻击请求。每个目标接受投入兵力最多的一项请求，这两次选择均按 $\\pi$ 打破平局。获准攻击的格点在原地保留一个单位，其余单位投入战斗。设攻击兵力为 $a$，目标在兵力投入后的防守兵力为 $d$。恰在 $\\rho a>d$ 时，目标易主为攻击者原先的所属阵营，并保有 $\\max(1,a-\\lceil d/\\rho\\rceil)$ 个单位。否则目标保留原所属阵营及 $\\max(1,d-\\lfloor\\rho a\\rfloor)$ 个单位。若开启增援，战后内部格点向威胁值最高且威胁值为正的友方邻点转移兵力差的一半（向下取整）。平局同样按 $\\pi$ 处理，转移后的兵力仍受 $N_{\\max}$ 限制。",
+          "title": "RiskCA 在完全图棋盘的最高活跃攻击阈值下是否非单射？",
+          "value": "一对同像配置可判定完全图棋盘在仍允许攻击的最高阈值下不可逆。配置空间有限，因此还可推出存在没有前驱的配置。"
+        }
+      },
+      "source": {
+        "authors": [
+          "María Teresa Arias Noguerales"
+        ],
+        "locator": "arXiv:2611.34784v1, §3.3, Proposition 2 (p. 6), the residual case θ = Nmax − 1, restricted to complete boards.",
+        "path": "README.md",
+        "prior_credit": "Arias Noguerales formulates RiskCA, proves the neighbouring parameter cases of Proposition 2, and leaves injectivity at this endpoint open. Her MIT-licensed Lean implementation supplies the indexed rule used in the formal model. TrureTuring's D5.S3.StatisticalMechanics.CellularAutomata.RiskCAEndpoint.paper_noninjective resolves the complete-board branch by exhibiting two distinct configurations with identical images throughout the paper's ratio band.",
+        "revision": "d97ac1b5c682e6135164249822750d78e84d7c06",
+        "sha256": "33529e4223d9552b8295db84953cd2765084f0e8de95aad4266667c760025095"
+      },
+      "state": "preparing",
+      "target_digest": "9d39f75168156bbf9c95597c714197472c5c171381c5b98f85f7209d770f20d9"
+    }
+  }
 }
