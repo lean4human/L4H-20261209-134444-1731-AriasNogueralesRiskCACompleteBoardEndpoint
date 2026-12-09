@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The board is a finite complete simple graph on $V$ with $|V|\\ge 2$.",
+      "id": "complete-board",
+      "lean_fragment": "let completeBoard (N i : Nat) : List Nat :=\n        if i < N then (List.range N).filter (fun j => j != i) else []",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The troop cap $N_{\\max}\\ge 3$ and number of available faction labels $P\\ge 2$ are integers. Each configuration belongs to the full product $(\\{1,\\ldots,P\\}\\times\\{1,\\ldots,N_{\\max}\\})^V$, so common ownership and unused faction labels are allowed.",
+      "id": "full-configuration-carrier",
+      "lean_fragment": "let encode (N : Nat) (x : Fin N → Fin owners × Fin cap) : State :=\n        (fun i => if hi : i < N then (x ⟨i, hi⟩).1.val else 0,\n         fun i => if hi : i < N then (x ⟨i, hi⟩).2.val + 1 else 1)\n      let hpPos := Nat.lt_of_lt_of_le (by decide : 0 < 2) hp\n      let hmPos := Nat.lt_of_lt_of_le (by decide : 0 < 3) hm\n      let decode (N : Nat) (s : State) : Fin N → Fin owners × Fin cap :=\n        fun i => (⟨min (owners - 1) (s.1 i.val),\n            (Nat.min_le_left _ _).trans_lt (Nat.sub_lt hpPos (by decide))⟩,\n          ⟨min (cap - 1) (s.2 i.val - 1),\n            (Nat.min_le_left _ _).trans_lt (Nat.sub_lt hmPos (by decide))⟩)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The priority $\\pi$ ranges over all permutations of $V$, the flag $b$ ranges over both fortification settings, and the real exchange ratio satisfies $1<\\rho<2$.",
+      "id": "parameters-and-priority",
+      "lean_fragment": "∀ (V : Type) [Fintype V] (owners cap : ℕ), 2 ≤ Fintype.card V →\n    ∀ (hp : 2 ≤ owners) (hm : 3 ≤ cap) (priority : Equiv.Perm V)\n      (enabled : Bool) (ρ : ℝ), 1 < ρ → ρ < 2 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "with growth $g=0$, attack threshold $\\theta=N_{\\max}-1$, fixed priority permutation",
+      "id": "growth-and-attack-margin",
+      "lean_fragment": "let grow (s : State) : State :=\n        (s.1, fun i => min cap (s.2 i + 0))\n      let completeBoard (N i : Nat) : List Nat :=\n        if i < N then (List.range N).filter (fun j => j != i) else []\n      let hostile (nbr : Nat → List Nat) (o : Nat → Nat) (i : Nat) : List Nat :=\n        (nbr i).filter (fun j => o j != o i)\n      let target (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Option Nat :=\n        argminBy (fun j => (s.2 j, prio j)) (hostile nbr s.1 i)\n      let wants (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Bool :=\n        match target nbr prio s i with\n        | some t => decide (s.2 i ≥ 2) && decide (s.2 i ≥ s.2 t + (cap - 1))\n        | none => false",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "a cell requests an attack on its weakest hostile neighbour if it has at least two units and meets the attack margin. Each target accepts one request of largest committed force. Both selections use $\\pi$ to break ties.",
+      "id": "requests-and-acceptance",
+      "lean_fragment": "let target (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Option Nat :=\n        argminBy (fun j => (s.2 j, prio j)) (hostile nbr s.1 i)\n      let wants (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Bool :=\n        match target nbr prio s i with\n        | some t => decide (s.2 i ≥ 2) && decide (s.2 i ≥ s.2 t + (cap - 1))\n        | none => false\n      let accepted (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (j : Nat) : Option Nat :=\n        argmaxBy (fun i => (s.2 i - 1, prio i))\n          ((nbr j).filter (fun i =>\n            wants nbr prio s i && target nbr prio s i == some j))\n      let committed (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Bool :=\n        match target nbr prio s i with\n        | some t => wants nbr prio s i && accepted nbr prio s t == some i\n        | none => false",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An accepted attacker commits all but one of its units. Against the defender's strength $d$ after commitments, a force $a$ wins strictly when $\\rho a>d$. In that case the target receives the attacker's original owner and $\\max(1,a-\\lceil d/\\rho\\rceil)$ units. Otherwise the defender keeps its owner and $\\max(1,d-\\lfloor\\rho a\\rfloor)$ units.",
+      "id": "deterministic-resolution",
+      "lean_fragment": "let battle (a d : Nat) : Bool × Nat :=\n        if (d : ℝ) < ρ * (a : ℝ) then (true, max 1 (a - ⌈(d : ℝ) / ρ⌉₊))\n        else (false, max 1 (d - ⌊ρ * (a : ℝ)⌋₊))\n      let resolve (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) : State :=\n        let n1 : Nat → Nat := fun i => if committed nbr prio s i then 1 else s.2 i\n        let owner (j : Nat) : Nat :=\n          match accepted nbr prio s j with\n          | some i => if (battle (s.2 i - 1) (n1 j)).1 then s.1 i else s.1 j\n          | none => s.1 j\n        let units (j : Nat) : Nat :=\n          match accepted nbr prio s j with\n          | some i => (battle (s.2 i - 1) (n1 j)).2\n          | none => n1 j\n        (owner, units)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "When enabled, fortification then sends half the surplus rounded down from interior cells to their highest-threat friendly neighbour of positive threat, using the same priority and capping the resulting counts at $N_{\\max}$.",
+      "id": "fortification",
+      "lean_fragment": "let threat (nbr : Nat → List Nat) (o : Nat → Nat) (i : Nat) : Nat :=\n        (hostile nbr o i).length\n      let dest (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Option Nat :=\n        argmaxBy (fun k => (threat nbr s.1 k, prio k))\n          ((nbr i).filter (fun k => s.1 k == s.1 i))\n      let sent (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Nat :=\n        if threat nbr s.1 i == 0 then\n          match dest nbr prio s i with\n          | some k => if threat nbr s.1 k > 0 then (s.2 i - s.2 k) / 2 else 0\n          | none => 0\n        else 0\n      let inflow (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (k : Nat) : Nat :=\n        ((nbr k).filter (fun i => dest nbr prio s i == some k)).foldl\n          (fun acc i => acc + sent nbr prio s i) 0\n      let fortify (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) : State :=\n        if enabled then\n          (s.1, fun k => min cap (s.2 k - sent nbr prio s k + inflow nbr prio s k))\n        else s",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every choice of the board and parameters below, do there exist two distinct configurations $X,Y$ such that\n$$\\Phi_{\\pi,b,\\rho}(X)=\\Phi_{\\pi,b,\\rho}(Y)?$$",
+      "id": "collision",
+      "lean_fragment": "let e := Fintype.equivFin V\n      let nbr := completeBoard (Fintype.card V)\n      let prio (i : Nat) : Nat :=\n        if hi : i < Fintype.card V then (e (priority (e.symm ⟨i, hi⟩))).val else 0\n      let step (x : V → Fin owners × Fin cap) : V → Fin owners × Fin cap :=\n        let s := encode (Fintype.card V) (fun i => x (e.symm i))\n        let y := decode (Fintype.card V) (fortify nbr prio (resolve nbr prio (grow s)))\n        fun v => y (e v)\n      ∃ x y : V → Fin owners × Fin cap, x ≠ y ∧ step x = step y",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d97ac1b5c682e6135164249822750d78e84d7c06",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition asks for a pair of distinct configurations with equal images for each complete board and each allowed parameter choice. The pinned TrureTuring theorem supplies such a collision. Finiteness also implies that some configurations have no predecessor.",
+      "credit": "María Teresa Arias Noguerales formulated the rule and left the endpoint open in arXiv:2611.34784v1, Proposition 2. Her MIT-licensed Lean model supplies the indexed rule. TrureTuring’s paper_noninjective proves the complete-board restriction.",
+      "motivation": "At zero growth, Proposition 2 leaves injectivity open at the last attack margin at which any legal attack can occur. The complete graph case isolates deterministic combat because every fortification transfer is zero on that graph.",
+      "statement": "Write $\\Phi_{\\pi,b,\\rho}$ for the synchronous deterministic local RiskCA step of §3.2, with growth $g=0$, attack threshold $\\theta=N_{\\max}-1$, fixed priority permutation $\\pi$, and fortification flag $b$. For every choice of the board and parameters below, do there exist two distinct configurations $X,Y$ such that\n$$\\Phi_{\\pi,b,\\rho}(X)=\\Phi_{\\pi,b,\\rho}(Y)?$$\n\nIn this rule a cell requests an attack on its weakest hostile neighbour if it has at least two units and meets the attack margin. Each target accepts one request of largest committed force. Both selections use $\\pi$ to break ties. An accepted attacker commits all but one of its units. Against the defender's strength $d$ after commitments, a force $a$ wins strictly when $\\rho a>d$. In that case the target receives the attacker's original owner and $\\max(1,a-\\lceil d/\\rho\\rceil)$ units. Otherwise the defender keeps its owner and $\\max(1,d-\\lfloor\\rho a\\rfloor)$ units. When enabled, fortification then sends half the surplus rounded down from interior cells to their highest-threat friendly neighbour of positive threat, using the same priority and capping the resulting counts at $N_{\\max}$.",
+      "title": "Is RiskCA noninjective on complete boards at the highest active attack threshold?"
+    },
+    "zh": {
+      "contribution": "冻结命题对每个完全图棋盘和每组允许的参数要求一对不同的同像配置。固定的 TrureTuring 声明给出这一对见证。由配置空间有限还可推出存在没有前驱的配置。",
+      "credit": "María Teresa Arias Noguerales 定义了 RiskCA，并在 arXiv:2611.34784v1 命题 2 中留下端点问题。其 MIT 许可的 Lean 模型提供了索引化规则。完全图分支由 TrureTuring 的 paper_noninjective 证明。",
+      "motivation": "零增长时，命题 2 留下了仍允许攻击的最高阈值处的单射性问题。完全图上的增援转移量恒为零，因此可以考察该阈值处的确定性战斗如何造成同像。",
+      "statement": "记 $\\Phi_{\\pi,b,\\rho}$ 为第 3.2 节的 RiskCA 同步确定性局部更新。取增长参数 $g=0$、攻击阈值 $\\theta=N_{\\max}-1$、固定优先级排列 $\\pi$ 和增援开关 $b$。对下述每种棋盘与参数，是否都存在两个不同的配置 $X,Y$，使得\n$$\\Phi_{\\pi,b,\\rho}(X)=\\Phi_{\\pi,b,\\rho}(Y)$$\n\n按该规则，至少有两个单位且满足攻击差额的格点向兵力最少的敌对邻点发出攻击请求。每个目标接受投入兵力最多的一项请求，这两次选择均按 $\\pi$ 打破平局。获准攻击的格点在原地保留一个单位，其余单位投入战斗。设攻击兵力为 $a$，目标在兵力投入后的防守兵力为 $d$。恰在 $\\rho a>d$ 时，目标易主为攻击者原先的所属阵营，并保有 $\\max(1,a-\\lceil d/\\rho\\rceil)$ 个单位。否则目标保留原所属阵营及 $\\max(1,d-\\lfloor\\rho a\\rfloor)$ 个单位。若开启增援，战后内部格点向威胁值最高且威胁值为正的友方邻点转移兵力差的一半（向下取整）。平局同样按 $\\pi$ 处理，转移后的兵力仍受 $N_{\\max}$ 限制。",
+      "title": "RiskCA 在完全图棋盘的最高活跃攻击阈值下是否非单射？"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-134444-1731-AriasNogueralesRiskCACompleteBoardEndpoint",
+  "review_scope": {
+    "boundary_cases": "The minimum board, label count and troop cap are allowed. Common ownership and unused owner labels are legal. Empty request lists, equal troops or committed forces, equality in the battle comparison, and both fortification settings are handled by the corresponding rules.",
+    "correspondence": {
+      "conclusion": "Two distinct full configurations must have the same image under one deterministic step with the same parameters. The existential equality formulates noninjectivity in the positive proof direction.",
+      "correspondence": "Complete adjacency is enumeration of all other in-range vertices. The growth, decision, resolution and fortification expressions match the successive phases. The encoded digits reproduce the paper labels and counts after relabelling and decoding.",
+      "definitions": "Section 3.1 Definitions 1–2 give the finite graph and full product carrier. Section 3.2 and Appendix B Algorithm 1 give the fixed-priority synchronous deterministic transition. The finite indices in Lean transport the board and encode the two state components.",
+      "hypotheses": "The board is complete with at least two vertices, and cap is at least three. At least two available owners are required for a collision. The Lean binders quantify over every fixed priority, both fortification settings and every real ratio in the open band.",
+      "reviewer": "site-review-9nUCI6TPXJ4rFyXKKvjmiueq15SOPD1Pw4GcpnWsKNg",
+      "scope": "The registered statement covers the complete graph specialization. The connected incomplete graph branch with disabled fortification and the asymptotic and empirical questions in §8 have their own paper locations. Proposition 2 already proves identity at θ ≥ Nmax when growth and transfers are absent.",
+      "source_statement": "Arias Noguerales, arXiv:2611.34784v1 §3.3 Proposition 2, p. 6, leaves injectivity open at θ = Nmax − 1 with zero growth when fortification is absent or inactive. The frozen question takes the complete graph branch in the band 1 < ρ < 2."
+    },
+    "dependencies": "Target.lean imports Mathlib for finite types, indexing, real arithmetic and rounding. It defines the transition locally. The proposed proof imports RiskCAEndpoint at the specified TrureTuring commit to discharge the single collision proposition.",
+    "domains": "The Lean carrier is V → Fin owners × Fin cap for a finite V. Labels map to Fin digits and the troop count is the troop digit plus one. Complete graph neighbors and transported priorities stay in range. The real parameter lies strictly between one and two.",
+    "nonvacuity": "A board on two vertices with two labels, cap three and ratio 3/2 meets the premises. The full carrier admits a legal saturated attacker opposite a one-unit hostile vertex, as well as homogeneous legal configurations.",
+    "preparer": "site-publication-d97ac1b5c682e6135164249822750d78e84d7c06",
+    "reviewer": "site-review-9nUCI6TPXJ4rFyXKKvjmiueq15SOPD1Pw4GcpnWsKNg",
+    "source_sha256": "33529e4223d9552b8295db84953cd2765084f0e8de95aad4266667c760025095",
+    "target_digest": "9d39f75168156bbf9c95597c714197472c5c171381c5b98f85f7209d770f20d9"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "María Teresa Arias Noguerales"
+    ],
+    "locator": "arXiv:2611.34784v1, §3.3, Proposition 2 (p. 6), the residual case θ = Nmax − 1, restricted to complete boards.",
+    "path": "README.md",
+    "prior_credit": "Arias Noguerales formulates RiskCA, proves the neighbouring parameter cases of Proposition 2, and leaves injectivity at this endpoint open. Her MIT-licensed Lean implementation supplies the indexed rule used in the formal model. TrureTuring's D5.S3.StatisticalMechanics.CellularAutomata.RiskCAEndpoint.paper_noninjective resolves the complete-board branch by exhibiting two distinct configurations with identical images throughout the paper's ratio band.",
+    "revision": "d97ac1b5c682e6135164249822750d78e84d7c06",
+    "sha256": "33529e4223d9552b8295db84953cd2765084f0e8de95aad4266667c760025095"
+  },
+  "source_digest": "33529e4223d9552b8295db84953cd2765084f0e8de95aad4266667c760025095",
+  "sources": {
+    "README.md": {
+      "sha256": "33529e4223d9552b8295db84953cd2765084f0e8de95aad4266667c760025095"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  /-\n  RiskCA at the highest active attack threshold on complete boards.\n\n  Arias Noguerales, arXiv:2611.34784v1, §3.1 Definitions 1–2, §3.2,\n  §3.3 Proposition 2 and Appendix B Algorithm 1. The indexed transition is\n  adapted from the author's MIT-licensed RiskAutomata Lean model at\n  67bb577bd35855cf605e4457ad8795ec0e923991 via TrureTuring's RiskCAEndpoint.\n  -/\n\n  /-\n  MIT License\n\n  Copyright (c) 2026 María Teresa Arias Noguerales\n\n  Permission is hereby granted, free of charge, to any person obtaining a copy\n  of this software and associated documentation files (the \"Software\"), to deal\n  in the Software without restriction, including without limitation the rights\n  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n  copies of the Software, and to permit persons to whom the Software is\n  furnished to do so, subject to the following conditions:\n\n  The above copyright notice and this permission notice shall be included in all\n  copies or substantial portions of the Software.\n\n  THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n  SOFTWARE.\n  -/\n  ∀ (V : Type) [Fintype V] (owners cap : ℕ), 2 ≤ Fintype.card V →\n    ∀ (hp : 2 ≤ owners) (hm : 3 ≤ cap) (priority : Equiv.Perm V)\n      (enabled : Bool) (ρ : ℝ), 1 < ρ → ρ < 2 →\n      let State := (Nat → Nat) × (Nat → Nat)\n      let rec argminBy (key : Nat → Nat × Nat) : List Nat → Option Nat\n        | [] => none\n        | j :: js =>\n          match argminBy key js with\n          | none => some j\n          | some k =>\n            let a := key j\n            let b := key k\n            if a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2 ≤ b.2) then some j else some k\n      let better (a b : Nat × Nat) : Bool :=\n        a.1 > b.1 || (a.1 == b.1 && a.2 < b.2)\n      let rec argmaxBy (key : Nat → Nat × Nat) : List Nat → Option Nat\n        | [] => none\n        | j :: js =>\n          match argmaxBy key js with\n          | none => some j\n          | some k => if better (key j) (key k) || key j == key k then some j else some k\n\n      let grow (s : State) : State :=\n        (s.1, fun i => min cap (s.2 i + 0))\n      let completeBoard (N i : Nat) : List Nat :=\n        if i < N then (List.range N).filter (fun j => j != i) else []\n      let hostile (nbr : Nat → List Nat) (o : Nat → Nat) (i : Nat) : List Nat :=\n        (nbr i).filter (fun j => o j != o i)\n      let target (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Option Nat :=\n        argminBy (fun j => (s.2 j, prio j)) (hostile nbr s.1 i)\n      let wants (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Bool :=\n        match target nbr prio s i with\n        | some t => decide (s.2 i ≥ 2) && decide (s.2 i ≥ s.2 t + (cap - 1))\n        | none => false\n      let accepted (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (j : Nat) : Option Nat :=\n        argmaxBy (fun i => (s.2 i - 1, prio i))\n          ((nbr j).filter (fun i =>\n            wants nbr prio s i && target nbr prio s i == some j))\n      let committed (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Bool :=\n        match target nbr prio s i with\n        | some t => wants nbr prio s i && accepted nbr prio s t == some i\n        | none => false\n\n      let battle (a d : Nat) : Bool × Nat :=\n        if (d : ℝ) < ρ * (a : ℝ) then (true, max 1 (a - ⌈(d : ℝ) / ρ⌉₊))\n        else (false, max 1 (d - ⌊ρ * (a : ℝ)⌋₊))\n      let resolve (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) : State :=\n        let n1 : Nat → Nat := fun i => if committed nbr prio s i then 1 else s.2 i\n        let owner (j : Nat) : Nat :=\n          match accepted nbr prio s j with\n          | some i => if (battle (s.2 i - 1) (n1 j)).1 then s.1 i else s.1 j\n          | none => s.1 j\n        let units (j : Nat) : Nat :=\n          match accepted nbr prio s j with\n          | some i => (battle (s.2 i - 1) (n1 j)).2\n          | none => n1 j\n        (owner, units)\n\n      let threat (nbr : Nat → List Nat) (o : Nat → Nat) (i : Nat) : Nat :=\n        (hostile nbr o i).length\n      let dest (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Option Nat :=\n        argmaxBy (fun k => (threat nbr s.1 k, prio k))\n          ((nbr i).filter (fun k => s.1 k == s.1 i))\n      let sent (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (i : Nat) : Nat :=\n        if threat nbr s.1 i == 0 then\n          match dest nbr prio s i with\n          | some k => if threat nbr s.1 k > 0 then (s.2 i - s.2 k) / 2 else 0\n          | none => 0\n        else 0\n      let inflow (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) (k : Nat) : Nat :=\n        ((nbr k).filter (fun i => dest nbr prio s i == some k)).foldl\n          (fun acc i => acc + sent nbr prio s i) 0\n      let fortify (nbr : Nat → List Nat) (prio : Nat → Nat) (s : State) : State :=\n        if enabled then\n          (s.1, fun k => min cap (s.2 k - sent nbr prio s k + inflow nbr prio s k))\n        else s\n\n      let encode (N : Nat) (x : Fin N → Fin owners × Fin cap) : State :=\n        (fun i => if hi : i < N then (x ⟨i, hi⟩).1.val else 0,\n         fun i => if hi : i < N then (x ⟨i, hi⟩).2.val + 1 else 1)\n      let hpPos := Nat.lt_of_lt_of_le (by decide : 0 < 2) hp\n      let hmPos := Nat.lt_of_lt_of_le (by decide : 0 < 3) hm\n      let decode (N : Nat) (s : State) : Fin N → Fin owners × Fin cap :=\n        fun i => (⟨min (owners - 1) (s.1 i.val),\n            (Nat.min_le_left _ _).trans_lt (Nat.sub_lt hpPos (by decide))⟩,\n          ⟨min (cap - 1) (s.2 i.val - 1),\n            (Nat.min_le_left _ _).trans_lt (Nat.sub_lt hmPos (by decide))⟩)\n\n      let e := Fintype.equivFin V\n      let nbr := completeBoard (Fintype.card V)\n      let prio (i : Nat) : Nat :=\n        if hi : i < Fintype.card V then (e (priority (e.symm ⟨i, hi⟩))).val else 0\n      let step (x : V → Fin owners × Fin cap) : V → Fin owners × Fin cap :=\n        let s := encode (Fintype.card V) (fun i => x (e.symm i))\n        let y := decode (Fintype.card V) (fortify nbr prio (resolve nbr prio (grow s)))\n        fun v => y (e v)\n      ∃ x y : V → Fin owners × Fin cap, x ≠ y ∧ step x = step y\n",
+    "state": "preparing",
+    "target_digest": "9d39f75168156bbf9c95597c714197472c5c171381c5b98f85f7209d770f20d9"
+  },
+  "target_id": "proposition"
+}

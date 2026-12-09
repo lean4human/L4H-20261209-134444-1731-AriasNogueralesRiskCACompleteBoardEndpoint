@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "A board of exactly two vertices has one neighbor per vertex. Self loops and out-of-range neighbors are excluded by construction.",
+      "clause": "complete-board",
+      "conclusion": "The one-step map is evaluated on this complete board after relabelling via Fintype.equivFin V.",
+      "definitions": "The neighbor list at each in-range index is the list of all in-range indices with that index removed. This is a finite complete simple graph.",
+      "dependencies": "Section 3.1 Definition 1 supplies graph adjacency. Fintype.equivFin transports the neighbor relation and the coordinates of configurations.",
+      "hypotheses": "The hypothesis 2 ≤ Fintype.card V gives an edge and implies the connectedness required by Proposition 2.",
+      "nonvacuity": "Fin 2 supplies an admissible board and permits two distinct positions to interact.",
+      "quantifiers": "The outer finite type V is arbitrary and its cardinality is compared to two before imposing the update conditions.",
+      "scope_and_credit": "Arias Noguerales formulates Proposition 2 for connected boards. The frozen question selects its complete graph branch.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "One unit and cap units are both legal, as are homogeneous ownership and assignments omitting some labels. The off-board defaults are excluded by the neighbor lists and final indexing.",
+      "clause": "full-configuration-carrier",
+      "conclusion": "The encoder and decoder implement the full product in Definition 2. On actual legal states the min expressions preserve the owner digit and the count minus one.",
+      "definitions": "A Fin owners value is an owner digit whose paper label is one larger. A Fin cap value is converted to a positive troop count by adding one.",
+      "dependencies": "Endpoint resolution preserves legal digits and counts. Every accepted battle has force cap − 1 and defence one, so the winner occupies with cap − 2 units. Unattacked cells keep a legal count or one.",
+      "hypotheses": "The bounds 2 ≤ owners and 3 ≤ cap supply the positivity proofs used to define finite output digits.",
+      "nonvacuity": "Owners = 2 and cap = 3 give a full carrier containing both homogeneous configurations and configurations with different owners.",
+      "quantifiers": "The owner count and cap are arbitrary naturals subject to lower bounds. Each input assigns a pair independently to every vertex.",
+      "scope_and_credit": "Section 3.1 Definition 2 supplies the full carrier. The author model supplies the indexed representation adapted in the TrureTuring module.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both Boolean values are covered. Each real endpoint is excluded by its strict bound and the rule uses one fixed permutation throughout the step.",
+      "clause": "parameters-and-priority",
+      "conclusion": "The collision is obtained for each fixed priority, switch and ratio instance. The witnesses may depend on these universally bound parameters.",
+      "definitions": "The rank of index i is computed by transporting the priority permutation through the chosen bijection V ≃ Fin N and taking the resulting index.",
+      "dependencies": "Section 3.2 fixes one priority order. Algorithm 1 uses lower ranks for ties and the text of Proposition 2 identifies the open real band.",
+      "hypotheses": "The inequalities 1 < ρ and ρ < 2 are hypotheses on the same real ratio used in every battle of the step.",
+      "nonvacuity": "The identity permutation and the rational value 3/2 viewed as a real give valid examples, and either choice of the switch is allowed.",
+      "quantifiers": "For each finite V and legal owner count and cap, the theorem ranges over every permutation, both Boolean values and every real ratio in the band.",
+      "scope_and_credit": "The frozen band is the paper band. The separately registered TrureTuring fixed-image theorem extends to ρ ≥ 1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If the attacker has one unit or the target is above one unit, the inequality fails under the cap. If there is no hostile target, the request is false.",
+      "clause": "growth-and-attack-margin",
+      "conclusion": "At θ = cap − 1 only a saturated cell can request an attack and only a one-unit hostile cell can be its target.",
+      "definitions": "Growth is min cap (count + 0). The condition count_i ≥ count_target + (cap − 1) is the paper troop-difference condition written without truncated subtraction.",
+      "dependencies": "Section 3.2 equations (1) and (2) and Appendix B Algorithm 1 steps 1–3 give growth before decision and the margin rule.",
+      "hypotheses": "Troop counts before decision lie from one through cap. The cap bound makes cap − 1 a positive integer.",
+      "nonvacuity": "A cap-strength cell with a one-unit hostile neighbor satisfies both the count and margin conditions even at cap = 3.",
+      "quantifiers": "The growth and margin expressions are determined for every admissible cap and applied to every cell of a legal input.",
+      "scope_and_credit": "Proposition 2 singles out this margin as the highest one allowing attacks. The larger-margin identity case is already proved in the paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty candidate list yields none. Equal troop counts or equal committed forces prefer the smaller permutation rank.",
+      "clause": "requests-and-acceptance",
+      "conclusion": "A cell commits exactly when its own request was accepted by the target. Rejected requests leave the prospective attacker uncommitted.",
+      "definitions": "The target minimizes the pair of troop count and rank among hostile neighbors. The accepted requester maximizes force and then minimizes rank.",
+      "dependencies": "The ordering is implemented by argminBy and the better comparator inside argmaxBy. Appendix B Algorithm 1 steps 3–5 use the corresponding lexicographic keys.",
+      "hypotheses": "Hostility is inequality of owner digits on the complete simple graph. Candidate requests satisfy the at-least-two and endpoint-margin conditions.",
+      "nonvacuity": "A saturated cell can make the unique accepted request on a legal two-vertex input. Larger boards can also contain competing saturated requesters.",
+      "quantifiers": "Every attacker computes at most one request, and every target considers all neighboring requesters aiming at it.",
+      "scope_and_credit": "The targeting and acceptance policies are those of Arias Noguerales. The imported proof addresses their behavior at the endpoint.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality in the comparison goes to the defender. Truncated subtraction followed by max 1 gives the same at-least-one survivor count as the integer formulas.",
+      "clause": "deterministic-resolution",
+      "conclusion": "Each victorious target takes the original owner of the selected attacker and its computed survivors. A defending winner keeps its owner and the defender survivor count.",
+      "definitions": "An accepted origin keeps one unit before defence is read. The deterministic rule compares d < ρa and uses the natural ceiling and floor survivor formulas.",
+      "dependencies": "Section 3.2 resolution and Appendix B Algorithm 1 steps 5–10 specify post-commitment defence and original-owner transfer. In Lean all resolutions read the same state and n1.",
+      "hypotheses": "Attacker and defender strengths are natural counts with d at least one. Since ρ is positive, both rounded real expressions are nonnegative.",
+      "nonvacuity": "At the minimum cap the permitted endpoint attack commits two against one and wins with one survivor throughout the given ratio band.",
+      "quantifiers": "The same positive real ratio is used for every accepted attack, with all forces, defenders and original owners read from the simultaneous resolution data.",
+      "scope_and_credit": "The formulas implement the paper deterministic battle operator on reals. The citation to the author model credits the indexed rule and TrureTuring supplies the endpoint proof.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "On a mixed complete board every cell has positive threat. On a homogeneous complete board all threats vanish, so neither ownership case permits a transfer.",
+      "clause": "fortification",
+      "conclusion": "Enabled fortification subtracts outgoing transfers, sums incoming transfers and caps the count. The disabled branch returns the resolved state.",
+      "definitions": "Threat is the number of hostile neighbors. An interior cell selects a highest-threat friendly neighbor, prefers the smaller rank in a tie and sends half the positive surplus rounded down.",
+      "dependencies": "Section 3.2 fortification and Appendix B Algorithm 1 steps 15–18 prescribe the phase. The cap has no further effect on legal resolved states with zero transfer.",
+      "hypotheses": "Only zero-threat senders with a positive-threat destination can transfer. Saturating subtraction gives zero for nonpositive surplus and division gives zero for surplus one.",
+      "nonvacuity": "The enabled branch applies to all legal configurations and has zero sends by the actual complete-board geometry, including the two-cell board.",
+      "quantifiers": "Every cell recomputes threats after resolution, with the same global priority order and one fixed fortification flag.",
+      "scope_and_credit": "The frozen target includes both fortification settings and the full paper fortification operation. Proposition 2 records inactivity on complete graphs.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Function equality compares both cell components at every position. The statement includes minimum card, owner count and cap throughout the strict ratio band.",
+      "clause": "collision",
+      "conclusion": "The target requires x ≠ y and equality of their whole output configurations. This is noninjectivity of the one-step map in the asserted direction.",
+      "definitions": "The step encodes via the inverse finite indexing, applies growth, decision within resolution, and fortification, then decodes and transports values back to V.",
+      "dependencies": "The dependencies that define the step are the indexed graph, priority, state conversion and local stages. The pinned declaration paper_noninjective supplies the two witnesses and equal image for the proof PR.",
+      "hypotheses": "Both witnesses are legal configurations of the very same board, owner count, cap, priority, flag and ratio instance.",
+      "nonvacuity": "The registered fixed-image result supplies a legal collision with two distinct inputs even when there are only two cells, two owners and cap three.",
+      "quantifiers": "For every finite board and parameters satisfying the premises, there are two inputs in the same full carrier.",
+      "scope_and_credit": "Arias Noguerales left the endpoint open in Proposition 2. TrureTuring settled the complete-board branch with the registered paper_noninjective theorem.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7a77799e517637d15468a3d6c63292e6ce85a252eb70b0b3f0f7c130f395ecc0",
+  "repository": "lean4human/L4H-20261209-134444-1731-AriasNogueralesRiskCACompleteBoardEndpoint",
+  "reviewer_operation": "site-review-9nUCI6TPXJ4rFyXKKvjmiueq15SOPD1Pw4GcpnWsKNg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Proposition 2 of arXiv:2611.34784v1 leaves endpoint injectivity open on the connected boards under its residual conditions. The frozen README registers its complete-board restriction and takes the noninjectivity direction. The audit covers the complete topology, full product carrier, quantifiers, growth and attack margin, targeting and commitments, deterministic battle, fortification and equality of images. These clauses recover the model from Definitions 1–2, §3.2 and Appendix B Algorithm 1 as well as the residual condition in Proposition 2. The indexed output remains legal, so its finite decoding introduces no identification of distinct legal outputs.",
+  "source_digest": "33529e4223d9552b8295db84953cd2765084f0e8de95aad4266667c760025095",
+  "target_id": "proposition"
+}
