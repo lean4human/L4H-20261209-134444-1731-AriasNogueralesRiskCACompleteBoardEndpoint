@@ -24,6 +24,30 @@
           "value": "一对同像配置可判定完全图棋盘在仍允许攻击的最高阈值下不可逆。配置空间有限，因此还可推出存在没有前驱的配置。"
         }
       },
+      "review": {
+        "boundary_cases": "The minimum board, label count and troop cap are allowed. Common ownership and unused owner labels are legal. Empty request lists, equal troops or committed forces, equality in the battle comparison, and both fortification settings are handled by the corresponding rules.",
+        "correspondence": {
+          "conclusion": "Two distinct full configurations must have the same image under one deterministic step with the same parameters. The existential equality formulates noninjectivity in the positive proof direction.",
+          "correspondence": "Complete adjacency is enumeration of all other in-range vertices. The growth, decision, resolution and fortification expressions match the successive phases. The encoded digits reproduce the paper labels and counts after relabelling and decoding.",
+          "definitions": "Section 3.1 Definitions 1–2 give the finite graph and full product carrier. Section 3.2 and Appendix B Algorithm 1 give the fixed-priority synchronous deterministic transition. The finite indices in Lean transport the board and encode the two state components.",
+          "hypotheses": "The board is complete with at least two vertices, and cap is at least three. At least two available owners are required for a collision. The Lean binders quantify over every fixed priority, both fortification settings and every real ratio in the open band.",
+          "reviewer": "site-review-9nUCI6TPXJ4rFyXKKvjmiueq15SOPD1Pw4GcpnWsKNg",
+          "scope": "The registered statement covers the complete graph specialization. The connected incomplete graph branch with disabled fortification and the asymptotic and empirical questions in §8 have their own paper locations. Proposition 2 already proves identity at θ ≥ Nmax when growth and transfers are absent.",
+          "source_statement": "Arias Noguerales, arXiv:2611.34784v1 §3.3 Proposition 2, p. 6, leaves injectivity open at θ = Nmax − 1 with zero growth when fortification is absent or inactive. The frozen question takes the complete graph branch in the band 1 < ρ < 2."
+        },
+        "dependencies": "Target.lean imports Mathlib for finite types, indexing, real arithmetic and rounding. It defines the transition locally. The proposed proof imports RiskCAEndpoint at the specified TrureTuring commit to discharge the single collision proposition.",
+        "domains": "The Lean carrier is V → Fin owners × Fin cap for a finite V. Labels map to Fin digits and the troop count is the troop digit plus one. Complete graph neighbors and transported priorities stay in range. The real parameter lies strictly between one and two.",
+        "evidence": {
+          "audit_sha256": "c85bac3574812adae2a230071cdc4ad19b0e6bdefd90fe3b259c2fb3b59e716c",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7a77799e517637d15468a3d6c63292e6ce85a252eb70b0b3f0f7c130f395ecc0"
+        },
+        "nonvacuity": "A board on two vertices with two labels, cap three and ratio 3/2 meets the premises. The full carrier admits a legal saturated attacker opposite a one-unit hostile vertex, as well as homogeneous legal configurations.",
+        "preparer": "site-publication-d97ac1b5c682e6135164249822750d78e84d7c06",
+        "reviewer": "site-review-9nUCI6TPXJ4rFyXKKvjmiueq15SOPD1Pw4GcpnWsKNg",
+        "source_sha256": "33529e4223d9552b8295db84953cd2765084f0e8de95aad4266667c760025095",
+        "target_digest": "9d39f75168156bbf9c95597c714197472c5c171381c5b98f85f7209d770f20d9"
+      },
       "source": {
         "authors": [
           "María Teresa Arias Noguerales"
@@ -34,7 +58,7 @@
         "revision": "d97ac1b5c682e6135164249822750d78e84d7c06",
         "sha256": "33529e4223d9552b8295db84953cd2765084f0e8de95aad4266667c760025095"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "9d39f75168156bbf9c95597c714197472c5c171381c5b98f85f7209d770f20d9"
     }
   }
